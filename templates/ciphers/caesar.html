@@ -4,11 +4,7 @@
 
 {% block extra_css %}
 <style>
-    .caesar-container {
-        max-width: 1000px;
-        margin: 0 auto;
-    }
-
+    /* Scoped styles (could be moved to main.css) */
     .cipher-card {
         background: white;
         padding: 2rem;
@@ -20,77 +16,70 @@
 
     .cipher-card h2 {
         color: #0B1F3A;
-        margin-bottom: 1.5rem;
-        padding-bottom: 0.5rem;
         border-bottom: 2px solid #1FB6A6;
-    }
-
-    .form-row {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 1rem;
+        padding-bottom: 0.5rem;
         margin-bottom: 1.5rem;
     }
 
-    .form-group {
-        margin-bottom: 1.5rem;
-    }
-
-    .form-group label {
-        display: block;
-        margin-bottom: 0.5rem;
-        font-weight: 600;
-        color: #0B1F3A;
-    }
-
-    .form-group textarea,
-    .form-group input[type="number"] {
+    textarea {
         width: 100%;
         padding: 0.75rem;
         border: 1px solid #CBD5E1;
         border-radius: 5px;
-        font-size: 1rem;
-        font-family: 'Courier New', monospace;
-        transition: border-color 0.3s, box-shadow 0.3s;
-    }
-
-    .form-group textarea:focus,
-    .form-group input[type="number"]:focus {
-        outline: none;
-        border-color: #1FB6A6;
-        box-shadow: 0 0 0 3px rgba(31, 182, 166, 0.1);
-    }
-
-    .form-group textarea {
         min-height: 120px;
-        resize: vertical;
+        font-family: 'Courier New', monospace;
     }
 
-    .shift-input {
-        max-width: 150px;
+    input[type="number"],
+    input[type="text"] {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #CBD5E1;
+        border-radius: 5px;
     }
 
-    .btn-encrypt {
+    .btn-submit {
         background: #1FB6A6;
         color: white;
         padding: 0.75rem 2rem;
         border: none;
         border-radius: 5px;
-        font-size: 1rem;
         font-weight: 600;
         cursor: pointer;
-        transition: background 0.3s, transform 0.2s;
+        width: 100%;
+        transition: background 0.3s;
     }
 
-    .btn-encrypt:hover {
+    .btn-submit:hover {
         background: #4FD1C5;
-        transform: translateY(-2px);
     }
 
-    .btn-encrypt:disabled {
-        background: #CBD5E1;
-        cursor: not-allowed;
-        transform: none;
+    .result-box {
+        background: #F7F9FC;
+        padding: 1rem;
+        border: 1px solid #CBD5E1;
+        border-radius: 5px;
+        font-family: 'Courier New', monospace;
+        word-break: break-all;
+        min-height: 60px;
+    }
+
+    .mode-toggle {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .mode-toggle label {
+        cursor: pointer;
+    }
+
+    .error-message {
+        color: #D32F2F;
+        background: #FFE5E5;
+        padding: 1rem;
+        border-radius: 5px;
+        margin-bottom: 1rem;
     }
 
     .results-section {
@@ -100,112 +89,34 @@
     .results-section.active {
         display: block;
     }
-
-    .ciphertext-display {
-        background: #F7F9FC;
-        padding: 1rem;
-        border-radius: 5px;
-        border: 1px solid #CBD5E1;
-        font-family: 'Courier New', monospace;
-        word-break: break-all;
-        margin-bottom: 1.5rem;
-    }
-
-    .analysis-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .analysis-item {
-        background: #F7F9FC;
-        padding: 1rem;
-        border-radius: 5px;
-        border-left: 3px solid #1FB6A6;
-    }
-
-    .analysis-item .label {
-        font-size: 0.875rem;
-        color: #1F2933;
-        opacity: 0.7;
-        margin-bottom: 0.25rem;
-    }
-
-    .analysis-item .value {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: #0B1F3A;
-    }
-
-    .attack-warning {
-        background: #FFF3CD;
-        border: 1px solid #FFC107;
-        padding: 1rem;
-        border-radius: 5px;
-        margin-bottom: 1.5rem;
-    }
-
-    .attack-warning strong {
-        color: #0B1F3A;
-    }
-
-    .chart-container {
-        text-align: center;
-        margin-top: 1.5rem;
-    }
-
-    .chart-container img {
-        max-width: 100%;
-        height: auto;
-        border-radius: 5px;
-        box-shadow: 0 2px 10px rgba(11, 31, 58, 0.1);
-    }
-
-    .loading {
-        text-align: center;
-        padding: 2rem;
-        color: #1FB6A6;
-    }
-
-    .error-message {
-        background: #FFE5E5;
-        border: 1px solid #FF5252;
-        color: #D32F2F;
-        padding: 1rem;
-        border-radius: 5px;
-        margin-bottom: 1rem;
-    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="caesar-container">
+<div style="max-width: 800px; margin: 0 auto;">
     <div class="cipher-card">
         <h2>🔐 Caesar Cipher</h2>
         <p style="color: #1F2933; margin-bottom: 1.5rem;">
-            The Caesar cipher is a simple substitution cipher that shifts each letter by a fixed number of positions in
-            the alphabet.
+            A simple substitution cipher that shifts each letter by a fixed number of positions (0-25).
         </p>
 
-        <form id="caesarForm">
-            <div class="form-group">
-                <label for="plaintext">Plaintext</label>
-                <textarea id="plaintext" name="plaintext" placeholder="Enter your message here..." required></textarea>
+        <form>
+            <div class="mode-toggle">
+                <label><input type="radio" name="mode" value="encrypt" checked> Encrypt</label>
+                <label><input type="radio" name="mode" value="decrypt"> Decrypt</label>
             </div>
 
-            <div class="form-row">
-                <div class="form-group shift-input">
-                    <label for="shift">Shift Value (0-25)</label>
-                    <input type="number" id="shift" name="shift" min="0" max="25" value="3" required>
-                </div>
-
-                <div style="align-self: end;">
-                    <button type="submit" class="btn-encrypt" id="encryptBtn">
-                        Encrypt Message
-                    </button>
-                </div>
+            <div style="margin-bottom: 1.5rem;">
+                <label style="font-weight:600; color:#0B1F3A;">Message</label>
+                <textarea name="plaintext" placeholder="Enter text..." required></textarea>
             </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="font-weight:600; color:#0B1F3A;">Shift Value (0-25)</label>
+                <input type="number" name="shift" min="0" max="25" value="3" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Process</button>
         </form>
     </div>
 
@@ -213,103 +124,13 @@
 
     <div id="resultsSection" class="results-section">
         <div class="cipher-card">
-            <h2>📝 Ciphertext</h2>
-            <div class="ciphertext-display" id="ciphertextDisplay"></div>
-        </div>
-
-        <div class="cipher-card">
-            <h2>📊 Cryptanalysis</h2>
-
-            <div class="analysis-grid">
-                <div class="analysis-item">
-                    <div class="label">Entropy</div>
-                    <div class="value" id="entropyValue">-</div>
-                </div>
-                <div class="analysis-item">
-                    <div class="label">Keyspace</div>
-                    <div class="value" id="keyspaceValue">-</div>
-                </div>
-                <div class="analysis-item">
-                    <div class="label">Strength Rating</div>
-                    <div class="value" id="strengthValue">-</div>
-                </div>
-            </div>
-
-            <div class="attack-warning" id="attackWarning">
-                <strong>⚠️ Security Analysis:</strong>
-                <p id="attackFeasibility" style="margin: 0.5rem 0 0 0;"></p>
-            </div>
-
-            <div class="chart-container">
-                <h3 style="color: #0B1F3A; margin-bottom: 1rem;">Letter Frequency Distribution</h3>
-                <img id="frequencyChart" src="" alt="Frequency Chart" style="display: none;">
-            </div>
+            <h2>📝 Result</h2>
+            <div id="resultDisplay" class="result-box"></div>
         </div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-    document.getElementById('caesarForm').addEventListener('submit', async function (e) {
-        e.preventDefault();
-
-        const plaintext = document.getElementById('plaintext').value;
-        const shift = parseInt(document.getElementById('shift').value);
-        const encryptBtn = document.getElementById('encryptBtn');
-        const errorContainer = document.getElementById('errorContainer');
-        const resultsSection = document.getElementById('resultsSection');
-
-        // Clear previous errors
-        errorContainer.innerHTML = '';
-
-        // Disable button and show loading
-        encryptBtn.disabled = true;
-        encryptBtn.textContent = 'Encrypting...';
-
-        try {
-            const response = await fetch('/cipher/caesar', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ plaintext, shift })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Encryption failed');
-            }
-
-            // Display ciphertext
-            document.getElementById('ciphertextDisplay').textContent = data.ciphertext;
-
-            // Display analysis
-            document.getElementById('entropyValue').textContent = data.analysis.entropy + ' bits';
-            document.getElementById('keyspaceValue').textContent = data.analysis.keyspace + ' keys';
-            document.getElementById('strengthValue').textContent = '⭐'.repeat(data.analysis.strength_rating);
-            document.getElementById('attackFeasibility').textContent = data.analysis.attack_feasibility;
-
-            // Display frequency chart
-            const chartImg = document.getElementById('frequencyChart');
-            chartImg.src = '/' + data.chart_path + '?t=' + new Date().getTime();
-            chartImg.style.display = 'block';
-
-            // Show results
-            resultsSection.classList.add('active');
-            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-        } catch (error) {
-            errorContainer.innerHTML = `
-            <div class="error-message">
-                <strong>Error:</strong> ${error.message}
-            </div>
-        `;
-        } finally {
-            encryptBtn.disabled = false;
-            encryptBtn.textContent = 'Encrypt Message';
-        }
-    });
-</script>
+<script src="{{ url_for('static', filename='js/cipher.js') }}"></script>
 {% endblock %}

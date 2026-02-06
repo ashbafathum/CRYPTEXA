@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Rail Fence Cipher - CRYPTEXA{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cipher-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(11, 31, 58, 0.08);
+        border: 1px solid #CBD5E1;
+        margin-bottom: 2rem;
+    }
+
+    .cipher-card h2 {
+        color: #0B1F3A;
+        border-bottom: 2px solid #1FB6A6;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #CBD5E1;
+        border-radius: 5px;
+        min-height: 120px;
+        font-family: 'Courier New', monospace;
+    }
+
+    input[type="number"] {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #CBD5E1;
+        border-radius: 5px;
+    }
+
+    .btn-submit {
+        background: #1FB6A6;
+        color: white;
+        padding: 0.75rem 2rem;
+        border: none;
+        border-radius: 5px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: background 0.3s;
+    }
+
+    .btn-submit:hover {
+        background: #4FD1C5;
+    }
+
+    .result-box {
+        background: #F7F9FC;
+        padding: 1rem;
+        border: 1px solid #CBD5E1;
+        border-radius: 5px;
+        font-family: 'Courier New', monospace;
+        word-break: break-all;
+        min-height: 60px;
+    }
+
+    .mode-toggle {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .mode-toggle label {
+        cursor: pointer;
+    }
+
+    .error-message {
+        color: #D32F2F;
+        background: #FFE5E5;
+        padding: 1rem;
+        border-radius: 5px;
+        margin-bottom: 1rem;
+    }
+
+    .results-section {
+        display: none;
+    }
+
+    .results-section.active {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div class="cipher-card">
+        <h2>🚧 Rail Fence Cipher</h2>
+        <p style="color: #1F2933; margin-bottom: 1.5rem;">
+            A transposition cipher that writes text in a zig-zag pattern across multiple rows (rails).
+        </p>
+
+        <form>
+            <div class="mode-toggle">
+                <label><input type="radio" name="mode" value="encrypt" checked> Encrypt</label>
+                <label><input type="radio" name="mode" value="decrypt"> Decrypt</label>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="font-weight:600; color:#0B1F3A;">Message</label>
+                <textarea name="plaintext" placeholder="Enter text..." required></textarea>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="font-weight:600; color:#0B1F3A;">Number of Rails</label>
+                <input type="number" name="rails" min="2" max="10" value="3" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Process</button>
+        </form>
+    </div>
+
+    <div id="errorContainer"></div>
+
+    <div id="resultsSection" class="results-section">
+        <div class="cipher-card">
+            <h2>📝 Result</h2>
+            <div id="resultDisplay" class="result-box"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cipher.js') }}"></script>
+{% endblock %}

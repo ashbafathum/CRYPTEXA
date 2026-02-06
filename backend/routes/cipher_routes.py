@@ -1,18 +1,15 @@
 from flask import Blueprint, jsonify, request, render_template
-import os
-from datetime import datetime
 
-# Import Caesar cipher functions
-from backend.ciphers.caesar import encrypt as caesar_encrypt, decrypt as caesar_decrypt
-from backend.analysis.frequency_analysis import analyze_frequency
-from backend.analysis.entropy_calculator import calculate_letter_entropy
-from backend.analysis.keyspace_estimator import estimate_keyspace, get_keyspace_description
-from backend.analysis.cipher_strength import evaluate_strength
-from backend.visualization.frequency_charts import generate_frequency_chart
+# Import Cipher implementations
+from backend.ciphers import caesar as caesar_cipher
+from backend.ciphers import monoalphabetic as mono_cipher
+from backend.ciphers import vigenere as vigenere_cipher
+from backend.ciphers import playfair as playfair_cipher
+from backend.ciphers import rail_fence as rail_cipher
+from backend.ciphers import rot13 as rot13_cipher
 
 # Create cipher blueprint
 cipher_bp = Blueprint('cipher', __name__)
-
 
 @cipher_bp.route('/test')
 def test():
@@ -21,139 +18,71 @@ def test():
         'blueprint': 'cipher',
         'status': 'working',
         'message': 'Cipher blueprint is successfully registered',
-        'available_ciphers': [
-            'caesar',
-            'vigenere',
-            'playfair',
-            'rail-fence',
-            'monoalphabetic',
-            'rot13'
-        ]
+        'available_ciphers': ['caesar', 'vigenere', 'playfair', 'rail-fence', 'monoalphabetic', 'rot13']
     })
 
-
-# Caesar Cipher - FULLY IMPLEMENTED
-@cipher_bp.route('/caesar', methods=['GET', 'POST'])
-def caesar():
-    """Caesar cipher endpoint - IMPLEMENTED"""
+def process_cipher_request(cipher_module, template_name, required_key=True):
+    """
+    Helper function to handle cipher requests standardized across all ciphers.
+    """
     if request.method == 'GET':
-        # Render the Caesar cipher page
-        return render_template('ciphers/caesar.html')
+        return render_template(f'ciphers/{template_name}')
     
-    # POST request - process encryption
     try:
         data = request.get_json()
         plaintext = data.get('plaintext', '')
-        shift = data.get('shift', 0)
+        mode = data.get('mode', 'encrypt')
+        key = data.get('key')
         
-        # Validate inputs
         if not plaintext:
             return jsonify({'error': 'Plaintext is required'}), 400
+            
+        if required_key and key is None:
+             return jsonify({'error': 'Key/Shift/Rails is required'}), 400
+
+        # Select function
+        func = cipher_module.encrypt if mode == 'encrypt' else cipher_module.decrypt
         
-        try:
-            shift = int(shift)
-        except (ValueError, TypeError):
-            return jsonify({'error': 'Shift must be a valid integer'}), 400
-        
-        # Encrypt using Caesar cipher
-        ciphertext = caesar_encrypt(plaintext, shift)
-        
-        # Perform frequency analysis
-        frequency = analyze_frequency(ciphertext)
-        
-        # Calculate entropy
-        entropy = calculate_letter_entropy(ciphertext)
-        
-        # Get keyspace information
-        keyspace = estimate_keyspace('caesar')
-        keyspace_desc = get_keyspace_description('caesar')
-        
-        # Evaluate cipher strength
-        strength_eval = evaluate_strength('caesar', ciphertext)
-        
-        # Generate frequency chart
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        chart_filename = f'caesar_frequency_{timestamp}.png'
-        chart_path = os.path.join('outputs', 'charts', 'frequency', chart_filename)
-        
-        # Ensure absolute path for saving
-        abs_chart_path = os.path.abspath(chart_path)
-        generate_frequency_chart(frequency, abs_chart_path)
-        
-        # Return relative path for web access
-        web_chart_path = f'/static/../{chart_path}'.replace('\\', '/')
-        
-        # Prepare response
-        response = {
+        # Call function
+        if required_key:
+            result = func(plaintext, key)
+        else:
+            result = func(plaintext) # For ROT13
+            
+        return jsonify({
             'success': True,
-            'plaintext': plaintext,
-            'ciphertext': ciphertext,
-            'shift': shift,
-            'analysis': {
-                'entropy': round(entropy, 2),
-                'keyspace': keyspace,
-                'keyspace_description': keyspace_desc,
-                'attack_feasibility': strength_eval['attack_feasibility'],
-                'strength_rating': strength_eval['strength_rating']
-            },
-            'frequency': frequency,
-            'chart_path': chart_path.replace('\\', '/')
-        }
+            'result': result,
+            'mode': mode
+        })
         
-        return jsonify(response)
-    
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
     except Exception as e:
-        return jsonify({'error': f'An error occurred: {str(e)}'}), 500
+        return jsonify({'error': f"An error occurred: {str(e)}"}), 500
 
+# --- Cipher Routes ---
 
-# Placeholder routes for other ciphers
-@cipher_bp.route('/vigenere', methods=['GET', 'POST'])
-def vigenere():
-    """Vigenère cipher endpoint - to be implemented"""
-    return jsonify({
-        'cipher': 'vigenere',
-        'status': 'placeholder',
-        'message': 'Vigenère cipher endpoint - implementation pending'
-    })
-
-
-@cipher_bp.route('/playfair', methods=['GET', 'POST'])
-def playfair():
-    """Playfair cipher endpoint - to be implemented"""
-    return jsonify({
-        'cipher': 'playfair',
-        'status': 'placeholder',
-        'message': 'Playfair cipher endpoint - implementation pending'
-    })
-
-
-@cipher_bp.route('/rail-fence', methods=['GET', 'POST'])
-def rail_fence():
-    """Rail Fence cipher endpoint - to be implemented"""
-    return jsonify({
-        'cipher': 'rail-fence',
-        'status': 'placeholder',
-        'message': 'Rail Fence cipher endpoint - implementation pending'
-    })
-
+@cipher_bp.route('/caesar', methods=['GET', 'POST'])
+def caesar():
+    return process_cipher_request(caesar_cipher, 'caesar.html')
 
 @cipher_bp.route('/monoalphabetic', methods=['GET', 'POST'])
 def monoalphabetic():
-    """Monoalphabetic cipher endpoint - to be implemented"""
-    return jsonify({
-        'cipher': 'monoalphabetic',
-        'status': 'placeholder',
-        'message': 'Monoalphabetic cipher endpoint - implementation pending'
-    })
+    return process_cipher_request(mono_cipher, 'monoalphabetic.html')
 
+@cipher_bp.route('/vigenere', methods=['GET', 'POST'])
+def vigenere():
+    return process_cipher_request(vigenere_cipher, 'vigenere.html')
+
+@cipher_bp.route('/playfair', methods=['GET', 'POST'])
+def playfair():
+    return process_cipher_request(playfair_cipher, 'playfair.html')
+
+@cipher_bp.route('/rail-fence', methods=['GET', 'POST'])
+def rail_fence():
+    return process_cipher_request(rail_cipher, 'rail_fence.html')
 
 @cipher_bp.route('/rot13', methods=['GET', 'POST'])
 def rot13():
-    """ROT13 cipher endpoint - to be implemented"""
-    return jsonify({
-        'cipher': 'rot13',
-        'status': 'placeholder',
-        'message': 'ROT13 cipher endpoint - implementation pending'
-    })
+    return process_cipher_request(rot13_cipher, 'rot13.html', required_key=False)
+
