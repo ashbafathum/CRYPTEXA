@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Cybersecurity Project{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to CryptoLab</h1>
+    <p>Explore classical cryptography, cipher analysis, and steganography</p>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <h2>Classical Ciphers</h2>
+        <p>Encrypt and decrypt messages using Caesar, Vigenère, Playfair, Rail Fence, and more</p>
+        <a href="/cipher/caesar" class="btn">Explore Ciphers</a>
+    </div>
+
+    <div class="feature-card">
+        <h2>Cipher Analysis</h2>
+        <p>Analyze cipher strength using frequency analysis, entropy calculation, and keyspace estimation</p>
+        <a href="/analysis/frequency" class="btn">Analyze Ciphers</a>
+    </div>
+
+    <div class="feature-card">
+        <h2>Steganography</h2>
+        <p>Hide messages in text using zero-width characters or in images using LSB technique</p>
+        <a href="/stego/text" class="btn">Hide Messages</a>
+    </div>
+
+    <div class="feature-card">
+        <h2>Security Reports</h2>
+        <p>Generate comprehensive security analysis reports in TXT or PDF format</p>
+        <a href="/report/generate" class="btn">Generate Report</a>
+    </div>
+</div>
+{% endblock %}
